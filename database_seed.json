@@ -1,0 +1,440 @@
+[
+  {
+    "model": "app.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$s4ltAdvisor1x$d4Uwm/ms6QN64Acfb0r9++9dm2ih3n3n4F6gJ4c3fgA=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "advisor1",
+      "first_name": "Ana",
+      "last_name": "Reyes",
+      "email": "advisor1@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-11-29T08:00:00Z",
+      "role": "ADVISOR",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "app.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$s4ltStudent1xx$kuvLczCbNzf/QqzVsAHLdbGa8xI8s8MzJ01ZzN7Ccdc=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "student1",
+      "first_name": "Juan",
+      "last_name": "Dela Cruz",
+      "email": "student1@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-11-29T08:00:00Z",
+      "role": "STUDENT",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "app.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$s4ltStudent2xx$gk/OwSo84uNhtQO8YzCCnBPodQI2toDi3NMfAOnTyvo=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "student2",
+      "first_name": "Maria",
+      "last_name": "Santos",
+      "email": "student2@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-11-29T08:00:00Z",
+      "role": "STUDENT",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "app.company",
+    "pk": 1,
+    "fields": {
+      "name": "Mindanao Tech Solutions Inc.",
+      "address": "Lapasan, Cagayan de Oro City",
+      "contact_person": "Engr. Paolo Lim",
+      "contact_email": "hr@mindanaotech.example",
+      "contact_phone": "0917-000-0001",
+      "created_at": "2026-11-01T08:00:00Z"
+    }
+  },
+  {
+    "model": "app.company",
+    "pk": 2,
+    "fields": {
+      "name": "Cagayan Digital Works",
+      "address": "Carmen, Cagayan de Oro City",
+      "contact_person": "Ms. Liza Tan",
+      "contact_email": "jobs@cdw.example",
+      "contact_phone": "0917-000-0002",
+      "created_at": "2026-11-01T08:00:00Z"
+    }
+  },
+  {
+    "model": "app.placement",
+    "pk": 1,
+    "fields": {
+      "student": 2,
+      "advisor": 1,
+      "company": 1,
+      "supervisor_name": "Engr. Paolo Lim",
+      "required_hours": 300,
+      "start_date": "2026-11-02",
+      "end_date": "2027-01-29",
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "model": "app.placement",
+    "pk": 2,
+    "fields": {
+      "student": 3,
+      "advisor": 1,
+      "company": 2,
+      "supervisor_name": "Ms. Liza Tan",
+      "required_hours": 300,
+      "start_date": "2026-11-02",
+      "end_date": "2027-01-29",
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 1,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-02T08:00:00+08:00",
+      "clock_out": "2026-11-02T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 2,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-03T08:00:00+08:00",
+      "clock_out": "2026-11-03T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 3,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-04T08:00:00+08:00",
+      "clock_out": "2026-11-04T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 4,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-05T08:00:00+08:00",
+      "clock_out": "2026-11-05T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 5,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-02T08:00:00+08:00",
+      "clock_out": "2026-11-02T12:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 6,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-03T08:00:00+08:00",
+      "clock_out": "2026-11-03T12:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.dailylog",
+    "pk": 1,
+    "fields": {
+      "placement": 1,
+      "log_date": "2026-11-02",
+      "activities": "Orientation and development environment setup.",
+      "learnings": "Company coding standards.",
+      "status": "APPROVED",
+      "advisor_comment": "Good work.",
+      "reviewed_by": 1,
+      "reviewed_at": "2026-11-02T20:00:00Z",
+      "created_at": "2026-11-02T18:00:00Z",
+      "updated_at": "2026-11-02T18:00:00Z"
+    }
+  },
+  {
+    "model": "app.dailylog",
+    "pk": 2,
+    "fields": {
+      "placement": 1,
+      "log_date": "2026-11-03",
+      "activities": "Fixed UI bugs in the inventory module.",
+      "learnings": "Debugging with browser dev tools.",
+      "status": "APPROVED",
+      "advisor_comment": "Good work.",
+      "reviewed_by": 1,
+      "reviewed_at": "2026-11-03T20:00:00Z",
+      "created_at": "2026-11-03T18:00:00Z",
+      "updated_at": "2026-11-03T18:00:00Z"
+    }
+  },
+  {
+    "model": "app.dailylog",
+    "pk": 3,
+    "fields": {
+      "placement": 1,
+      "log_date": "2026-11-04",
+      "activities": "Wrote SQL queries for the sales report.",
+      "learnings": "JOINs and indexing.",
+      "status": "SUBMITTED",
+      "advisor_comment": "",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "created_at": "2026-11-04T18:00:00Z",
+      "updated_at": "2026-11-04T18:00:00Z"
+    }
+  },
+  {
+    "model": "app.dailylog",
+    "pk": 4,
+    "fields": {
+      "placement": 2,
+      "log_date": "2026-11-02",
+      "activities": "Shadowed the QA team and ran test cases.",
+      "learnings": "Test case writing.",
+      "status": "SUBMITTED",
+      "advisor_comment": "",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "created_at": "2026-11-02T18:00:00Z",
+      "updated_at": "2026-11-02T18:00:00Z"
+    }
+  },
+  {
+    "model": "app.user",
+    "pk": 4,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$s4ltStudent3xx$joFtrYJHNnrPWy1TsCB8r3H2CUuqFJiW0F9YrRxXVuY=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "student3",
+      "first_name": "Carlo",
+      "last_name": "Reyes",
+      "email": "student3@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-11-29T08:00:00Z",
+      "role": "STUDENT",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "app.placement",
+    "pk": 3,
+    "fields": {
+      "student": 4,
+      "advisor": 1,
+      "company": 1,
+      "supervisor_name": "Engr. Paolo Lim",
+      "required_hours": 300,
+      "start_date": "2026-11-02",
+      "end_date": "2027-01-29",
+      "status": "ACTIVE"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 101,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-06T08:00:00+08:00",
+      "clock_out": "2026-11-06T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 102,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-09T08:00:00+08:00",
+      "clock_out": "2026-11-09T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 103,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-10T08:00:00+08:00",
+      "clock_out": "2026-11-10T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 104,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-11T08:00:00+08:00",
+      "clock_out": "2026-11-11T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 105,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-12T08:00:00+08:00",
+      "clock_out": "2026-11-12T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 106,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-13T08:00:00+08:00",
+      "clock_out": "2026-11-13T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 107,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-16T08:00:00+08:00",
+      "clock_out": "2026-11-16T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 108,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-17T08:00:00+08:00",
+      "clock_out": "2026-11-17T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 109,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-18T08:00:00+08:00",
+      "clock_out": "2026-11-18T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 110,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-19T08:00:00+08:00",
+      "clock_out": "2026-11-19T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 111,
+    "fields": {
+      "placement": 1,
+      "clock_in": "2026-11-20T08:00:00+08:00",
+      "clock_out": "2026-11-20T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 112,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-04T08:00:00+08:00",
+      "clock_out": "2026-11-04T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 113,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-05T08:00:00+08:00",
+      "clock_out": "2026-11-05T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 114,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-06T08:00:00+08:00",
+      "clock_out": "2026-11-06T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 115,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-09T08:00:00+08:00",
+      "clock_out": "2026-11-09T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 116,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-10T08:00:00+08:00",
+      "clock_out": "2026-11-10T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 117,
+    "fields": {
+      "placement": 2,
+      "clock_in": "2026-11-11T08:00:00+08:00",
+      "clock_out": "2026-11-11T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.timeentry",
+    "pk": 118,
+    "fields": {
+      "placement": 3,
+      "clock_in": "2026-11-02T08:00:00+08:00",
+      "clock_out": "2026-11-02T16:00:00+08:00"
+    }
+  },
+  {
+    "model": "app.dailylog",
+    "pk": 101,
+    "fields": {
+      "placement": 3,
+      "log_date": "2026-11-02",
+      "activities": "First day: introductions and tooling setup.",
+      "learnings": "",
+      "status": "SUBMITTED",
+      "advisor_comment": "",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "created_at": "2026-11-02T18:00:00Z",
+      "updated_at": "2026-11-02T18:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Advisor Dashboard · OJT Manager{% endblock %}
+{% block nav_links %}{% include "advisor/_nav.html" with active="dashboard" %}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Advisor dashboard</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-muted">Trainees</div><div id="stat-trainees" class="display-6">–</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-muted">Logs to review</div><div id="stat-logs" class="display-6">–</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-muted">Reports to review</div><div id="stat-reports" class="display-6">–</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-muted">At risk</div><div id="stat-risk" class="display-6 text-danger">–</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-8"><div class="card"><div class="card-body">
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-5">
+        <label class="visually-hidden" for="filter-risk">Filter by risk status</label>
+        <select id="filter-risk" class="form-select">
+          <option value="ALL">All statuses</option>
+          <option value="AT_RISK">At risk</option>
+          <option value="BEHIND">Behind</option>
+          <option value="ON_TRACK">On track</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-7">
+        <label class="visually-hidden" for="filter-q">Search trainees</label>
+        <input id="filter-q" class="form-control" type="search" maxlength="50" placeholder="Search name, username or company">
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Trainee</th><th>Company</th><th>Hours</th><th>Progress</th><th>Status</th><th>Pending</th></tr></thead>
+        <tbody id="trainee-body"><tr><td colspan="6" class="text-center text-muted py-4">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div></div></div>
+
+  <div class="col-12 col-lg-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h6 text-muted">Trainee status breakdown</h2>
+    <canvas id="risk-chart" aria-label="Doughnut chart of trainees by risk status" role="img"></canvas>
+  </div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/advisor.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+/* Custom styling layered on top of Bootstrap 5 */
+:root {
+  --ojt-primary: #1f4e79;
+  --ojt-accent: #f2a33a;
+  --ojt-bg: #f5f7fa;
+  --ojt-radius: 0.75rem;
+}
+body { background: var(--ojt-bg); }
+.navbar-ojt { background: var(--ojt-primary); }
+.navbar-ojt .navbar-brand, .navbar-ojt .nav-link, .navbar-ojt .navbar-text { color: #fff; }
+.btn-ojt { background: var(--ojt-primary); color: #fff; }
+.btn-ojt:hover { background: #163a5c; color: #fff; }
+.card { border: 0; border-radius: var(--ojt-radius); box-shadow: 0 2px 10px rgba(0, 0, 0, .06); }
+.auth-card { max-width: 460px; }
+.badge-role { background: var(--ojt-accent); color: #222; }

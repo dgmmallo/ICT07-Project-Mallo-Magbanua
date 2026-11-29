@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in · OJT Manager{% endblock %}
+{% block content %}
+<div class="card auth-card mx-auto"><div class="card-body p-4">
+  <h1 class="h4 mb-3">Log in</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="mb-3"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
+    <div class="mb-3"><label class="form-label" for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>
+    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+    <button class="btn btn-ojt w-100" type="submit">Log in</button>
+  </form>
+  <p class="mt-3 mb-0 small">New student trainee? <a href="{% url 'register' %}">Create an account</a></p>
+</div></div>
+{% endblock %}

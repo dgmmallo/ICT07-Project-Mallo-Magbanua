@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Student Dashboard · OJT Manager{% endblock %}
+{% block nav_links %}{% include "student/_nav.html" with active="dashboard" %}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Welcome, {{ user.first_name|default:user.username }}</h1>
+
+{% if not user.placement %}
+  <div class="alert alert-warning">You don't have an OJT placement yet. Please contact your advisor.</div>
+{% else %}
+  <p class="text-muted">{{ user.placement.company.name }}{% if user.placement.supervisor_name %} · Supervisor: {{ user.placement.supervisor_name }}{% endif %}</p>
+{% endif %}
+
+<div id="revision-alert" class="alert alert-warning d-none" role="alert">
+  <span id="revision-text"></span>
+  <a href="{% url 'student_logs' %}" class="alert-link">Fix logs</a> ·
+  <a href="{% url 'student_reports' %}" class="alert-link">Fix reports</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h6 text-muted">OJT progress</h2>
+    <div class="progress mb-2" style="height: 1.5rem" role="progressbar" aria-label="OJT completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="progress-bar" class="progress-bar" style="width: 0%">0%</div>
+    </div>
+    <p id="hours-text" class="mb-0 small text-muted">Loading…</p>
+  </div></div></div>
+
+  <div class="col-12 col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h6 text-muted">Time clock</h2>
+    <p id="clock-status" class="mb-1">Loading…</p>
+    <p id="clock-elapsed" class="display-6 mb-3" aria-live="polite"></p>
+    <button id="btn-clock" class="btn btn-ojt" type="button">Clock in</button>
+  </div></div></div>
+
+  <div class="col-12"><div class="card"><div class="card-body">
+    <h2 class="h6 text-muted">Hours rendered, last 14 days</h2>
+    <canvas id="hours-chart" height="90" aria-label="Bar chart of hours rendered per day" role="img"></canvas>
+  </div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/student.js' %}"></script>
+{% endblock %}

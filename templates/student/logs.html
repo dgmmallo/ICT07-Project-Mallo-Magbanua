@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Daily Logs · OJT Manager{% endblock %}
+{% block nav_links %}{% include "student/_nav.html" with active="logs" %}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Daily logs</h1>
+{% if not user.placement %}<div class="alert alert-warning">You don't have an OJT placement yet. Please contact your advisor.</div>{% endif %}
+<div class="row g-4">
+  <div class="col-12 col-lg-5"><div class="card"><div class="card-body">
+    <h2 class="h6 text-muted mb-3">New entry</h2>
+    <form id="log-form" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="log_date">Date</label>
+        <input class="form-control" type="date" id="log_date" name="log_date" required>
+        <div class="invalid-feedback">Choose a valid date.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="activities">What did you do today?</label>
+        <textarea class="form-control" id="activities" name="activities" rows="4" maxlength="2000" required></textarea>
+        <div class="invalid-feedback">Please describe your activities.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="learnings">What did you learn? (optional)</label>
+        <textarea class="form-control" id="learnings" name="learnings" rows="2" maxlength="2000"></textarea>
+        <div class="invalid-feedback"></div>
+      </div>
+      <button class="btn btn-ojt" type="submit">Save log</button>
+    </form>
+  </div></div></div>
+  <div class="col-12 col-lg-7">
+    <h2 class="h6 text-muted mb-3">My logs</h2>
+    <div id="log-list"><p class="text-muted">Loading…</p></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/student.js' %}"></script>{% endblock %}

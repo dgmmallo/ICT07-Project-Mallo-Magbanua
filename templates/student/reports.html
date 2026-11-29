@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Weekly Reports · OJT Manager{% endblock %}
+{% block nav_links %}{% include "student/_nav.html" with active="reports" %}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Weekly reports</h1>
+{% if not user.placement %}<div class="alert alert-warning">You don't have an OJT placement yet. Please contact your advisor.</div>{% endif %}
+<div class="row g-4">
+  <div class="col-12 col-lg-5"><div class="card"><div class="card-body">
+    <h2 class="h6 text-muted mb-3">Upload report (PDF, max 5 MB)</h2>
+    <form id="report-form" enctype="multipart/form-data" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="week_start">Week starting (Monday)</label>
+        <input class="form-control" type="date" id="week_start" name="week_start" required>
+        <div class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="pdf_file">PDF file</label>
+        <input class="form-control" type="file" id="pdf_file" name="pdf_file" accept="application/pdf,.pdf" required>
+        <div class="invalid-feedback"></div>
+      </div>
+      <button class="btn btn-ojt" type="submit">Upload</button>
+    </form>
+  </div></div></div>
+  <div class="col-12 col-lg-7">
+    <h2 class="h6 text-muted mb-3">My reports</h2>
+    <ul id="report-list" class="list-group"><li class="list-group-item text-muted">Loading…</li></ul>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/student.js' %}"></script>{% endblock %}
