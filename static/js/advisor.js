@@ -63,6 +63,8 @@
 
   async function loadTrainees() {
     const params = new URLSearchParams({ risk: $("filter-risk").value, q: $("filter-q").value.trim() });
+    const exportLink = $("export-link");
+    if (exportLink) exportLink.href = `/advisor/export/hours.csv?${params}`;   // export matches the current filter
     const { trainees } = await apiFetch(`/api/advisor/trainees/?${params}`);
     const body = $("trainee-body");
     if (!trainees.length) {

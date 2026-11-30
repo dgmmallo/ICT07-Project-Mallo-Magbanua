@@ -1,18 +1,20 @@
 """Advisor pages and JSON endpoints (RBAC: /advisor/ and /api/advisor/ are ADVISOR-only).
 Every query is scoped to placements where placement.advisor == request.user, so an advisor
 can never read or change another advisor's trainees (no IDOR)."""
+import csv
 import json
 from collections import Counter, defaultdict
 
 from django.db.models import Count, Q
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
+from . import audit
 from .decorators import role_required
 from .forms import ReviewForm
-from .models import DailyLog, Placement, ReviewStatus, TimeEntry, User, WeeklyReport
+from .models import AuditLog, DailyLog, Placement, ReviewStatus, TimeEntry, User, WeeklyReport
 from .risk import RISK_LABELS, compute_risk
 
 advisor_only = role_required(User.Role.ADVISOR)
@@ -62,6 +64,9 @@ def _trainee_rows(advisor):
             "name": _display_name(p.student),
             "username": p.student.username,
             "company": p.company.name,
+            "placement_status": p.get_status_display(),
+            "start_date": p.start_date.isoformat(),
+            "end_date": p.end_date.isoformat(),
             "rendered_hours": rendered,
             "required_hours": p.required_hours,
             "progress_percent": min(100.0, round(rendered / p.required_hours * 100, 1)),
@@ -71,6 +76,14 @@ def _trainee_rows(advisor):
             "pending_reports": p.pending_reports,
         })
     rows.sort(key=lambda r: r["name"].lower())
+    return rows
+
+
+def _filter_rows(rows, risk, q):
+    if risk != "ALL":
+        rows = [r for r in rows if r["risk"] == risk]
+    if q:
+        rows = [r for r in rows if q in r["name"].lower() or q in r["username"].lower() or q in r["company"].lower()]
     return rows
 
 
@@ -90,6 +103,8 @@ def report_download(request, pk):
         handle = report.pdf_file.open("rb")
     except (FileNotFoundError, ValueError):
         raise Http404("File missing")
+    audit.record(request, AuditLog.Action.REPORT_DOWNLOAD,
+                 detail=f"report #{report.pk} ({report.placement.student.username}, week {report.week_start})")
     filename = f"{report.placement.student.username}_week_{report.week_start}.pdf"
     return FileResponse(handle, content_type="application/pdf", as_attachment=True, filename=filename)
 
@@ -117,11 +132,7 @@ def api_trainees(request):
         return JsonResponse({"error": "Unknown risk filter."}, status=400)
     q = request.GET.get("q", "").strip().lower()[:50]
 
-    rows = _trainee_rows(request.user)
-    if risk != "ALL":
-        rows = [r for r in rows if r["risk"] == risk]
-    if q:
-        rows = [r for r in rows if q in r["name"].lower() or q in r["username"].lower() or q in r["company"].lower()]
+    rows = _filter_rows(_trainee_rows(request.user), risk, q)
     return JsonResponse({"trainees": rows})
 
 
@@ -165,7 +176,7 @@ def api_reports(request):
     } for r in qs.order_by("week_start")[:100]]})
 
 
-def _review(request, model, pk, extra=None):
+def _review(request, model, pk, action, extra=None):
     data = _json_body(request)
     if data is None:
         return JsonResponse({"error": "Invalid request body."}, status=400)
@@ -183,16 +194,54 @@ def _review(request, model, pk, extra=None):
         if not model.objects.filter(pk=pk, placement__advisor=request.user).exists():
             return JsonResponse({"error": "Not found."}, status=404)
         return JsonResponse({"error": "This item was already reviewed."}, status=400)
+    audit.record(request, action, detail=f"#{pk} -> {decision}")
     return JsonResponse({"id": pk, "status": decision, "status_display": ReviewStatus(decision).label})
 
 
 @advisor_only
 @require_POST
 def api_review_log(request, pk):
-    return _review(request, DailyLog, pk, extra={"updated_at": timezone.now()})
+    return _review(request, DailyLog, pk, AuditLog.Action.REVIEW_LOG, extra={"updated_at": timezone.now()})
 
 
 @advisor_only
 @require_POST
 def api_review_report(request, pk):
-    return _review(request, WeeklyReport, pk)
+    return _review(request, WeeklyReport, pk, AuditLog.Action.REVIEW_REPORT)
+
+
+# ------------------------------------------------------------------ CSV export
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    """Stop spreadsheet formula injection: text starting with = + - @ is prefixed with a quote."""
+    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
+@advisor_only
+@require_GET
+def export_hours_csv(request):
+    """Trainee hours as CSV. Honours the same ?risk= and ?q= filters as the dashboard table."""
+    risk = request.GET.get("risk", "ALL").strip().upper() or "ALL"
+    if risk != "ALL" and risk not in RISK_LABELS:
+        return HttpResponse("Unknown risk filter.", status=400, content_type="text/plain")
+    q = request.GET.get("q", "").strip().lower()[:50]
+    rows = _filter_rows(_trainee_rows(request.user), risk, q)
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="trainee_hours_{timezone.localdate()}.csv"'
+    response.write("\ufeff")          # BOM so Excel opens UTF-8 names correctly
+    writer = csv.writer(response)
+    writer.writerow(["Trainee", "Username", "Company", "Placement status", "Start date", "End date",
+                     "Required hours", "Rendered hours", "Progress %", "Risk status", "Pending logs", "Pending reports"])
+    for r in rows:
+        writer.writerow([_csv_safe(v) for v in (
+            r["name"], r["username"], r["company"], r["placement_status"], r["start_date"], r["end_date"],
+            r["required_hours"], r["rendered_hours"], r["progress_percent"], r["risk_display"],
+            r["pending_logs"], r["pending_reports"],
+        )])
+    audit.record(request, AuditLog.Action.CSV_EXPORT, detail=f"trainee hours, risk={risk}, rows={len(rows)}")
+    return response

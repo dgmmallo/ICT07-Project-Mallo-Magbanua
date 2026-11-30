@@ -7,6 +7,7 @@
 | **Frontend UI/UX (25)** | Bootstrap 5 responsive layout (resize the browser / phone view); validation messages, toasts, progress bar, status badges, empty states, accessible labels |
 | **JavaScript async (20)** | 7 `fetch()` features, no page reloads: clock in/out, progress summary, chart data, log create/edit, report upload/replace, trainee filter/search, review actions. Two Chart.js charts fed by JSON endpoints |
 | **Security & Git (15)** | `docs/SECURITY_CHECKLIST.md`; live demos (CSRF, XSS, hashes); commit history; `.gitignore` + `.env.example` |
+| **Extra credit (up to +10)** | Two features: **CSV reports** (advisor trainee-hours export + student own-hours export) and **rate limiting with audit logging** (Section 6) |
 | **Documentation & defense (10)** | `README.md`, `docs/API.md`, `docs/ERD.md`, this file; clear answers in the Q&A |
 
 ## 2. Five-minute demo script
@@ -45,7 +46,7 @@ Practice it twice with the timer. Keep the server running and both accounts' pas
 
 **Where are secrets kept?** In `.env` (git-ignored). The repo has `.env.example` with placeholders only.
 
-**What would you do next?** Login rate limiting with an audit log, CSV export of trainee hours, CSP headers, email verification, and virus scanning of uploads.
+**What would you do next?** CSP headers, email verification and password reset, virus scanning of uploads, and stronger distributed rate limiting (e.g. `django-axes` with Redis).
 
 **How would you deploy it?** `DEBUG=False`, real secret key and allowed hosts, gunicorn behind nginx with HTTPS, a limited-privilege DB user, and backups.
 
@@ -77,3 +78,20 @@ Take each at a normal browser width; crop out the taskbar.
 - [ ] `python manage.py test app` passes
 - [ ] Repo link submitted before the Sprint 4 deadline
 - [ ] Demo accounts and the demo script rehearsed; MySQL is started before the defense
+
+## 6. Extra credit (two features)
+**A. CSV reports** — Advisor dashboard → *Export CSV* (respects the current filter and search) and Student dashboard → *Download my hours (CSV)*.
+Talking points: scoped to the user's own data; UTF-8 BOM so Excel shows names correctly; **formula-injection protection**; every export is audited.
+
+**B. Rate limiting + audit log**
+1. Log out. Enter a wrong password for `student1` five times.
+2. Enter the **correct** password → "Too many failed login attempts. Please try again in 15 minute(s)." (HTTP 429).
+3. Log in as admin → `/admin/` → **Audit logs** → show the LOGIN_FAILED ×5 and LOGIN_LOCKED rows with IP and time. Point out it is read-only.
+4. To reset for your next rehearsal: in the admin, or run `python manage.py shell` → `from app.models import AuditLog; AuditLog.objects.filter(action__in=["LOGIN_FAILED","LOGIN_LOCKED"]).delete()` (the admin screen can't delete; the shell can).
+
+Questions you may get:
+- **Why lock by username *and* IP?** Locking by username alone lets an attacker lock out any victim; adding the IP makes that harder, and a separate per-IP limit still catches one machine trying many usernames.
+- **Why refuse the correct password while locked?** Otherwise an attacker can keep guessing and just watch for the one that works.
+- **Why ignore `X-Forwarded-For`?** Clients can fake it, which would let attackers dodge the limit. It is trusted only when you set `TRUST_PROXY_HEADERS=True` behind your own proxy.
+- **Is the audit log tamper-proof?** It is append-only in the app and read-only in the admin, but someone with direct database access could still change it; production would also ship logs to a separate system.
+- **Do you store passwords in the log?** Never. Only the typed username, IP, time and action.

@@ -31,6 +31,9 @@
         <input id="filter-q" class="form-control" type="search" maxlength="50" placeholder="Search name, username or company">
       </div>
     </div>
+    <div class="d-flex justify-content-end mb-2">
+      <a id="export-link" class="btn btn-sm btn-outline-secondary" href="{% url 'advisor_export_hours' %}">Export CSV</a>
+    </div>
     <div class="table-responsive">
       <table class="table align-middle mb-0">
         <thead><tr><th>Trainee</th><th>Company</th><th>Hours</th><th>Progress</th><th>Status</th><th>Pending</th></tr></thead>

@@ -1,17 +1,19 @@
 """Student pages and JSON endpoints. All paths here are under /student/ or /api/student/,
 which the RBAC middleware already restricts to STUDENT; @role_required is the second layer."""
+import csv
 import json
 from datetime import datetime, time, timedelta
 
 from django.db import IntegrityError, transaction
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from . import audit
 from .decorators import role_required
 from .forms import DailyLogEditForm, DailyLogForm, ReportFileForm, WeeklyReportForm
-from .models import DailyLog, Placement, ReviewStatus, TimeEntry, User, WeeklyReport
+from .models import AuditLog, DailyLog, Placement, ReviewStatus, TimeEntry, User, WeeklyReport
 
 student_only = role_required(User.Role.STUDENT)
 
@@ -234,3 +236,26 @@ def api_report_resubmit(request, pk):
     except OSError:
         pass
     return JsonResponse(_report_json(report))
+
+
+@student_only
+@require_GET
+def export_hours_csv(request):
+    """The student's own completed clock-in/out sessions as CSV."""
+    placement = _placement(request)
+    if placement is None:
+        return HttpResponse("No OJT placement is assigned to you yet.", status=400, content_type="text/plain")
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="my_hours_{timezone.localdate()}.csv"'
+    response.write("\ufeff")
+    writer = csv.writer(response)
+    writer.writerow(["Date", "Clock in", "Clock out", "Hours"])
+    total = 0.0
+    entries = placement.time_entries.filter(clock_out__isnull=False).order_by("clock_in")
+    for e in entries:
+        start, end = timezone.localtime(e.clock_in), timezone.localtime(e.clock_out)
+        writer.writerow([start.strftime("%Y-%m-%d"), start.strftime("%H:%M"), end.strftime("%H:%M"), e.hours])
+        total += e.hours
+    writer.writerow(["", "", "Total hours", round(total, 2)])
+    audit.record(request, AuditLog.Action.CSV_EXPORT, detail="own hours")
+    return response

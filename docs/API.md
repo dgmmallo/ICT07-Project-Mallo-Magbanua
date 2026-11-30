@@ -9,7 +9,7 @@ All JSON endpoints require a logged-in session. Unsafe methods (POST/PUT) requir
 ## Public / authentication
 | Method | URL | Purpose |
 |---|---|---|
-| GET, POST | `/accounts/login/` | Log in. `?next=` is followed only if the user's role may open it and it is same-site. |
+| GET, POST | `/accounts/login/` | Log in. `?next=` is followed only if the user's role may open it and it is same-site. After 5 failed attempts (same username + IP) or 20 from one IP in 15 minutes it returns **429** and refuses even the correct password until the lock expires. |
 | GET, POST | `/accounts/register/` | Student trainee sign-up (role is forced to STUDENT on the server). |
 | POST | `/accounts/logout/` | Log out (POST-only, CSRF-protected). |
 | GET | `/` | Redirects to the dashboard for the user's role. |
@@ -21,6 +21,7 @@ All JSON endpoints require a logged-in session. Unsafe methods (POST/PUT) requir
 | GET | `/student/dashboard/` | Dashboard page | progress bar, time clock, chart |
 | GET | `/student/logs/` | Daily logs page | |
 | GET | `/student/reports/` | Weekly reports page | |
+| GET | `/student/export/hours.csv` | Download my completed sessions + total as CSV | audited |
 | GET | `/api/student/summary/` | Hours rendered/required, progress %, open clock-in, revision counts | |
 | POST | `/api/student/clock/` | Toggle clock in / clock out | row-locked to prevent double sessions |
 | GET | `/api/student/hours-by-day/` | Last 14 days `{labels[], hours[]}` | feeds Chart.js bar chart |
@@ -36,6 +37,7 @@ All JSON endpoints require a logged-in session. Unsafe methods (POST/PUT) requir
 |---|---|---|---|
 | GET | `/advisor/dashboard/` | Dashboard page | |
 | GET | `/advisor/reviews/` | Review queues page | |
+| GET | `/advisor/export/hours.csv?risk=&q=` | Trainee hours as CSV (same filters as the table) | formula-injection safe, UTF-8 BOM for Excel, audited |
 | GET | `/advisor/reports/<id>/download/` | Download a report PDF | attachment; `404` if not yours |
 | GET | `/api/advisor/summary/` | Trainee count, pending counts, risk breakdown | feeds doughnut chart |
 | GET | `/api/advisor/trainees/?risk=&q=` | Trainee table | `risk` = ALL, ON_TRACK, BEHIND, AT_RISK, COMPLETED, INACTIVE; `q` = name/username/company |

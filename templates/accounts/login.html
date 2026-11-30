@@ -5,6 +5,7 @@
   <h1 class="h4 mb-3">Log in</h1>
   <form method="post" novalidate>
     {% csrf_token %}
+    {% if lockout_message %}<div class="alert alert-danger" role="alert">{{ lockout_message }}</div>{% endif %}
     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
     <div class="mb-3"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
     <div class="mb-3"><label class="form-label" for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>

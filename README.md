@@ -9,8 +9,10 @@ submissions, and monitor each trainee's progress and risk status.
 daily logs · weekly PDF reports · edit & resubmit anything sent back for revision.
 **Faculty advisor:** dashboard with stats and status chart · trainee table with live filter/search · review queues for
 logs and reports (approve / request revision with comment) · secure PDF download.
+**Extra credit:** CSV exports (advisor trainee hours, student own hours) · login rate limiting (HTTP 429 lockout) with a
+read-only audit log of logins, reviews, downloads and exports.
 **Security:** custom RBAC middleware (401/403), CSRF, XSS-safe rendering, PBKDF2 password hashing, ORM-only queries,
-validated uploads, `.env` secrets. See [`docs/SECURITY_CHECKLIST.md`](docs/SECURITY_CHECKLIST.md).
+validated uploads, brute-force protection, audit trail, `.env` secrets. See [`docs/SECURITY_CHECKLIST.md`](docs/SECURITY_CHECKLIST.md).
 
 ## Documentation
 | File | Contents |
@@ -59,8 +61,8 @@ Create an admin: `python manage.py createsuperuser` → http://127.0.0.1:8000/ad
 cd backend
 python manage.py test app
 ```
-Covers RBAC, IDOR protection, CSRF, password hashing, upload validation, schema constraints, risk logic, and the
-student/advisor review round trip.
+Covers RBAC, IDOR protection, CSRF, password hashing, upload validation, schema constraints, risk logic, the
+student/advisor review round trip, CSV export safety, rate limiting and the audit trail.
 
 ## Project structure
 ```
@@ -69,7 +71,8 @@ ojt-manager/
 │   ├── manage.py
 │   ├── config/            settings.py (reads .env), urls.py, wsgi/asgi
 │   └── app/
-│       ├── models.py      User, Company, Placement, DailyLog, TimeEntry, WeeklyReport, Evaluation
+│       ├── models.py      User, Company, Placement, DailyLog, TimeEntry, WeeklyReport, Evaluation, AuditLog
+│       ├── ratelimit.py  audit.py  signals.py    login lockout + audit trail
 │       ├── middleware.py  RoleBasedAccessMiddleware (RBAC)
 │       ├── decorators.py  @role_required (second layer)
 │       ├── views.py  views_student.py  views_advisor.py
@@ -90,8 +93,11 @@ ojt-manager/
 | Passwords | PBKDF2-SHA256, per-user salt |
 | SQL injection | ORM only, no raw SQL |
 | Uploads | extension + 5 MB + `%PDF-` signature check, random server-side file names, authorized download view |
+| Brute force | 5 failed logins per username+IP (20 per IP) in 15 min → HTTP 429 lockout; configurable in `.env` |
+| Audit trail | `AuditLog` records logins, failures, lockouts, reviews, downloads, CSV exports (never passwords); read-only in admin |
+| CSV safety | formula-injection prefixing; exports scoped to the user's own data |
 | Secrets | `.env` (git-ignored), `.env.example` committed |
 
 ## Roadmap / future work
-Login rate limiting with audit log · CSV export of trainee hours · Content-Security-Policy · email verification ·
-real-time notifications.
+Content-Security-Policy · email verification and password reset · virus scanning of uploads · real-time notifications
+(SSE/WebSockets) · distributed rate limiting (Redis).

@@ -146,3 +146,9 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = PROJECT_ROOT / "media"          # weekly PDF reports go here (later sprint)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ---------------------------------------------------------------- login rate limiting / audit
+LOGIN_MAX_FAILED = int(os.getenv("LOGIN_MAX_FAILED", "5"))                  # per username + IP
+LOGIN_MAX_FAILED_PER_IP = int(os.getenv("LOGIN_MAX_FAILED_PER_IP", "20"))   # per IP, any username
+LOGIN_LOCKOUT_MINUTES = int(os.getenv("LOGIN_LOCKOUT_MINUTES", "15"))
+TRUST_PROXY_HEADERS = env_bool("TRUST_PROXY_HEADERS", False)                # only True behind your own proxy

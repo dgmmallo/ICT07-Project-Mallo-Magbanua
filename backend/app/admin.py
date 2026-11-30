@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Company, DailyLog, Evaluation, Placement, TimeEntry, User, WeeklyReport
+from .models import AuditLog, Company, DailyLog, Evaluation, Placement, TimeEntry, User, WeeklyReport
 
 
 @admin.register(User)
@@ -47,3 +47,21 @@ class WeeklyReportAdmin(admin.ModelAdmin):
 class EvaluationAdmin(admin.ModelAdmin):
     list_display = ("placement", "kind", "score", "evaluator")
     list_filter = ("kind",)
+
+
+@admin.register(AuditLog)
+class AuditLogAdmin(admin.ModelAdmin):
+    """Read-only: nobody can add, edit or delete audit entries through the admin."""
+
+    list_display = ("created_at", "action", "username", "actor", "ip_address", "detail")
+    list_filter = ("action", "created_at")
+    search_fields = ("username", "ip_address", "detail")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

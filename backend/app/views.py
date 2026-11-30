@@ -10,7 +10,8 @@ from django.views.decorators.http import require_GET, require_http_methods
 from .decorators import role_required
 from .forms import LoginForm, StudentRegistrationForm
 from .middleware import is_path_allowed
-from .models import User
+from . import audit, ratelimit
+from .models import AuditLog, User
 
 
 def _dashboard_name_for(user):
@@ -27,6 +28,17 @@ class RoleLoginView(LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def post(self, request, *args, **kwargs):
+        username = request.POST.get("username", "").strip()[:150]
+        remaining = ratelimit.lockout_seconds(username, audit.client_ip(request))
+        if remaining:
+            audit.record(request, AuditLog.Action.LOGIN_LOCKED, username=username, detail="attempt while locked out")
+            form = self.get_form_class()(request=request)       # fresh form: don't even check the password
+            minutes = -(-remaining // 60)
+            message = f"Too many failed login attempts. Please try again in {minutes} minute(s)."
+            return self.render_to_response(self.get_context_data(form=form, lockout_message=message), status=429)
+        return super().post(request, *args, **kwargs)
 
     def get_success_url(self):
         # Follow ?next= only if this user's role may open it; otherwise go to their own dashboard.
@@ -48,6 +60,7 @@ def register(request):
     form = StudentRegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
+        audit.record(request, AuditLog.Action.REGISTER, actor=user, detail="student self-registration")
         login(request, user)
         messages.success(request, "Account created. Welcome!")
         return redirect("home")

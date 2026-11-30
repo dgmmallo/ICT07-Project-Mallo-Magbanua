@@ -13,6 +13,7 @@ urlpatterns = [
     path("student/dashboard/", views.student_dashboard, name="student_dashboard"),
     path("student/logs/", views_student.logs_page, name="student_logs"),
     path("student/reports/", views_student.reports_page, name="student_reports"),
+    path("student/export/hours.csv", views_student.export_hours_csv, name="student_export_hours"),
 
     # Student JSON API
     path("api/student/summary/", views_student.api_summary, name="api_student_summary"),
@@ -26,6 +27,7 @@ urlpatterns = [
     # Advisor pages
     path("advisor/dashboard/", views.advisor_dashboard, name="advisor_dashboard"),
     path("advisor/reviews/", views_advisor.reviews_page, name="advisor_reviews"),
+    path("advisor/export/hours.csv", views_advisor.export_hours_csv, name="advisor_export_hours"),
     path("advisor/reports/<int:pk>/download/", views_advisor.report_download, name="advisor_report_download"),
 
     # Advisor JSON API

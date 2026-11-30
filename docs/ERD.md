@@ -15,6 +15,7 @@ erDiagram
     USER ||--o{ DAILY_LOG : "reviews"
     USER ||--o{ WEEKLY_REPORT : "reviews"
     USER ||--o{ EVALUATION : "gives"
+    USER ||--o{ AUDIT_LOG : "performs"
 
     USER { bigint id PK
            string username UK
@@ -55,9 +56,17 @@ erDiagram
                  bigint evaluator_id FK
                  string kind "MIDTERM|FINAL"
                  decimal score }
+    AUDIT_LOG { bigint id PK
+                datetime created_at
+                bigint actor_id FK "nullable"
+                string username "as typed"
+                string action
+                string ip_address
+                string detail }
 ```
 
 ## Why this is 3NF
+- **Exception on purpose:** `audit_log` copies the typed `username` and `ip_address` instead of only linking to `user`. A log must survive deleted users and record attempts for names that don't exist, so this is intentional denormalisation.
 - Every table has a single-column primary key and only atomic values (1NF).
 - No non-key column depends on part of a key (2NF); no non-key column depends on another non-key column (3NF).
 - Company details live in `company`, not repeated per student.
@@ -76,4 +85,4 @@ erDiagram
 | Can't delete a user/company that is in use | `PROTECT` on FKs |
 
 ## Indexes
-`user.role`, `placement.status`, `daily_log.status`, `daily_log(placement, status)`, `time_entry(placement, clock_in)`, plus all FKs and unique constraints (automatic).
+`audit_log(action, created_at)`, `audit_log(action, ip_address, created_at)` (used by rate limiting), `user.role`, `placement.status`, `daily_log.status`, `daily_log(placement, status)`, `time_entry(placement, clock_in)`, plus all FKs and unique constraints (automatic).

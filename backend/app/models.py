@@ -225,3 +225,39 @@ class Evaluation(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()} - {self.placement.student.username}: {self.score}"
+
+
+# =====================================================================
+# Security audit trail (append-only; also drives login rate limiting)
+# =====================================================================
+class AuditLog(models.Model):
+    """One row per security-relevant event. Deliberately denormalised: it stores the typed username
+    and IP so entries survive user deletion and can record attempts for names that don't exist."""
+
+    class Action(models.TextChoices):
+        LOGIN_SUCCESS = "LOGIN_SUCCESS", "Login success"
+        LOGIN_FAILED = "LOGIN_FAILED", "Login failed"
+        LOGIN_LOCKED = "LOGIN_LOCKED", "Login blocked (locked out)"
+        LOGOUT = "LOGOUT", "Logout"
+        REGISTER = "REGISTER", "Student registered"
+        REVIEW_LOG = "REVIEW_LOG", "Daily log reviewed"
+        REVIEW_REPORT = "REVIEW_REPORT", "Weekly report reviewed"
+        REPORT_DOWNLOAD = "REPORT_DOWNLOAD", "Report PDF downloaded"
+        CSV_EXPORT = "CSV_EXPORT", "CSV exported"
+
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    actor = models.ForeignKey("app.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="audit_entries")
+    username = models.CharField(max_length=150, blank=True)
+    action = models.CharField(max_length=20, choices=Action.choices, db_index=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    detail = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["action", "created_at"]),
+            models.Index(fields=["action", "ip_address", "created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.created_at:%Y-%m-%d %H:%M:%S} {self.action} {self.username or '-'}"
